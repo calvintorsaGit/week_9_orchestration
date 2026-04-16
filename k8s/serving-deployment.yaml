@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ml-serving-deploy
+  labels:
+    app: ml-serving
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: ml-serving
+  template:
+    metadata:
+      labels:
+        app: ml-serving
+    spec:
+      containers:
+      - name: ml-serving
+        image: ml-serve:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 80
+        env:
+        - name: MLFLOW_TRACKING_URI
+          value: "http://mlflow-service:5000"
+        - name: MODEL_URI
+          value: "models:/RegressionModel/Production" # Adjust as needed
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ml-serving-service
+spec:
+  type: ClusterIP
+  selector:
+    app: ml-serving
+  ports:
+  - port: 80
+    targetPort: 80
